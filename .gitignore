@@ -1,0 +1,20 @@
+# Build artifacts
+**/target/
+dist/
+*.pdb
+
+# Local runtime state & caches (never commit user keys or caches)
+settings.json
+**/settings.json
+*_cache.json
+**/*_cache.json
+*.log
+**/*.log
+
+# Downloaded ONNX models (bundled inside GitHub Release ZIP; auto-downloaded on first run)
+**/models/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

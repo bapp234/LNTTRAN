@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Instant Hardsub Translator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="badge-icon">SUB</span>
+        <div>
+          <h1>Hardsub Translator</h1>
+          <p class="subtitle">WinOCR Local • 0 Cooldown • Tua mượt</p>
+        </div>
+      </div>
+      <span id="helper-pill" class="pill offline">Kiểm tra...</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="control">Điều khiển</button>
+      <button class="tab" data-tab="decor">Giao diện & Nền</button>
+    </nav>
+
+    <!-- TAB 1: CONTROL -->
+    <div id="panel-control" class="panel active">
+      <section class="card hero-card">
+        <div class="row between">
+          <div>
+            <div class="label-lg">Dịch phụ đề trên phim</div>
+            <div id="video-info" class="hint">Đang tìm trình phát video...</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-enabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="btn-grid">
+          <button id="btn-roi" class="btn primary">Chỉnh ROI & Vị trí sub</button>
+          <button id="btn-cors" class="btn accent">Bật Vượt CORS</button>
+        </div>
+        <div class="micro-tip">Mẹo: Có thể kéo thả trực tiếp dòng sub Việt trên video bất kỳ lúc nào (hoặc bấm <b>Alt+R</b>).</div>
+      </section>
+
+      <section class="card">
+        <div class="field">
+          <label for="select-engine">Bộ dịch (0 cooldown)</label>
+          <select id="select-engine">
+            <option value="auto">Tự động (Nhanh nhất: Chrome Offline → Đua 2 server)</option>
+            <option value="chrome-local">Chrome Offline 100% (~25ms, không mạng)</option>
+            <option value="google">Helper Fast Race (Google GTX + C5 + Cache)</option>
+            <option value="gemini">Gemini AI (Dịch thoại phim tự nhiên)</option>
+          </select>
+        </div>
+
+        <div id="gemini-box" class="field hidden">
+          <label for="input-gemini-key">Gemini API Key</label>
+          <input type="password" id="input-gemini-key" placeholder="AIza...">
+        </div>
+
+        <div class="field">
+          <div class="row between">
+            <label for="range-interval">Tốc độ quét (càng nhỏ càng ít delay)</label>
+            <span id="val-interval" class="val">120ms</span>
+          </div>
+          <input type="range" id="range-interval" min="80" max="360" step="20" value="120">
+        </div>
+
+        <div class="row between check-row">
+          <label for="chk-contrast">Ưu tiên lọc chữ viền đen (cảnh sáng)</label>
+          <input type="checkbox" id="chk-contrast">
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: DECOR / STYLE -->
+    <div id="panel-decor" class="panel">
+      <section class="card">
+        <div class="field">
+          <label>Kiểu nền phụ đề</label>
+          <div class="seg-grid" id="bg-presets">
+            <button type="button" class="seg-btn" data-bg="none">Tắt nền</button>
+            <button type="button" class="seg-btn" data-bg="dark">Mờ tối</button>
+            <button type="button" class="seg-btn" data-bg="glass">Kính mờ</button>
+            <button type="button" class="seg-btn" data-bg="solid">Che cứng</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row between">
+            <label for="range-opacity">Độ mờ nền (0% = trong suốt)</label>
+            <span id="val-opacity" class="val">78%</span>
+          </div>
+          <input type="range" id="range-opacity" min="0" max="100" step="2" value="78">
+        </div>
+
+        <div class="row between">
+          <div class="field" style="flex:1">
+            <label>Màu chữ</label>
+            <div class="swatches">
+              <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="Trắng"></button>
+              <button type="button" class="swatch" data-color="#fde047" style="background:#fde047" title="Vàng phim"></button>
+              <button type="button" class="swatch" data-color="#67e8f9" style="background:#67e8f9" title="Xanh ngọc"></button>
+              <button type="button" class="swatch" data-color="#86efac" style="background:#86efac" title="Xanh lá"></button>
+              <input type="color" id="input-text-color" value="#ffffff" title="Tự chọn màu chữ">
+            </div>
+          </div>
+          <div class="field" style="width:72px">
+            <label for="input-bg-color">Màu nền</label>
+            <input type="color" id="input-bg-color" value="#080a0e" title="Tự chọn màu nền">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Viền chữ (rõ nét khi tắt nền)</label>
+          <div class="seg-grid cols-3" id="stroke-presets">
+            <button type="button" class="seg-btn" data-stroke="none">Không</button>
+            <button type="button" class="seg-btn" data-stroke="medium">Vừa</button>
+            <button type="button" class="seg-btn" data-stroke="cinema">Đậm rạp</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row between">
+            <label for="range-font">Cỡ chữ sub Việt</label>
+            <span id="val-font" class="val">24px</span>
+          </div>
+          <input type="range" id="range-font" min="16" max="42" step="1" value="24">
+        </div>
+
+        <div class="field">
+          <div class="row between">
+            <label for="range-radius">Bo góc nền</label>
+            <span id="val-radius" class="val">8px</span>
+          </div>
+          <input type="range" id="range-radius" min="0" max="20" step="1" value="8">
+        </div>
+
+        <div class="row between check-row">
+          <label for="chk-original">Hiện kèm dòng gốc tiếng Anh</label>
+          <input type="checkbox" id="chk-original">
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <button id="btn-reset-roi" class="btn ghost">Reset vị trí</button>
+      <button id="btn-clear-cache" class="btn ghost">Xóa Cache (<span id="cache-count">0</span>)</button>
+      <button id="btn-stop-helper" class="btn ghost">Tắt Helper</button>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
